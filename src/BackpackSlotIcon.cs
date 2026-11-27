@@ -22,7 +22,6 @@ namespace BackpackGunSlot
         };
         private const string Mts255 = "60db29ce99594040e04c4a27";
 
-        // Long guns or a custom filter count as rifles.
         internal static GunClass Of(Slot slot)
         {
             var excluded = new HashSet<string>(slot.Filters.Where(f => f.ExcludedFilter != null)

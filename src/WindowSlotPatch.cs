@@ -9,7 +9,6 @@ using UnityEngine.UI;
 
 namespace BackpackGunSlot
 {
-    // Packs opened in their own window only show grids, so add the slot there too.
     [HarmonyPatch(typeof(GridWindow), nameof(GridWindow.Show))]
     internal static class GridWindowSlotPatch
     {

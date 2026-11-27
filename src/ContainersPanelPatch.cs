@@ -327,7 +327,6 @@ namespace BackpackGunSlot
             if (view.SlotBackImage == null) return;
             var image = view.SlotBackImage;
             var rect = image.rectTransform;
-            // Rotate the empty silhouette only.
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
             rect.pivot = new Vector2(.5f, .5f);
             rect.anchoredPosition = new Vector2(0, -14);

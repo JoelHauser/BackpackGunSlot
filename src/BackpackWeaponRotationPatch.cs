@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace BackpackGunSlot
 {
-    // Uses the game's icon rotation so new drops and recreated items get it too.
     [HarmonyPatch(typeof(SlotView), nameof(SlotView.SetupItemView))]
     internal static class BackpackWeaponItemRotationPatch
     {

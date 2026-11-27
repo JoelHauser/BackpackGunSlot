@@ -11,7 +11,9 @@ using SPTarkov.Server.Core.Utils;
 
 namespace BackpackGunSlot;
 
-[Injectable(TypePriority = OnLoadOrder.PostLoad + 1)]
+// After APBS's item import (PostLoad + 69), which otherwise walks the new slot's weapon filter
+// and logs a recursive loop through unrelated scope mounts.
+[Injectable(TypePriority = OnLoadOrder.PostLoad + 75)]
 public class Tuner(
     TemplateTable templates,
     BotTable bots,
