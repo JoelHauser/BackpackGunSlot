@@ -26,6 +26,8 @@ public class Tuner(
 {
     private const string BackpackBaseClass = "5448e53e4bdc2d60728b4567";
     private const string GrenadeLauncherNode = "5447bedf4bdc2d87278b4568";
+    private const string WeaponNode = "5422acb9af1c889c16000029";
+    private const string OtherCategory = "Other";
 
     // The Revolver node mixes revolvers, the MTs-255 and the M32A1, so those are listed by tpl.
     private static readonly Dictionary<string, string[]> Categories = new(StringComparer.OrdinalIgnoreCase)
@@ -49,6 +51,9 @@ public class Tuner(
         ["Revolver"] = ["617f1ef5e8b54b0998387733"],
         ["RocketLauncher"] = ["67446d4f04141c10630604e7"],
     };
+
+    // Weapons outside every mapped node (modded categories), found at load.
+    private string[] _otherWeapons = [];
 
     private readonly ConfigModel _config =
         jsonUtil.DeserializeFromFile<ConfigModel>(
@@ -75,6 +80,11 @@ public class Tuner(
         var tiers = (_config.Tiers ?? []).Where(t => t is not null && t.MaxCells > 0)
             .OrderBy(t => t.MaxCells).ToList();
         var flares = FindFlareCartridges();
+        _otherWeapons = FindUnmappedWeapons();
+        if (_otherWeapons.Length > 0)
+        {
+            logger.Info($"[BackpackGunSlot] {_otherWeapons.Length} weapon(s) outside the known categories, filed under '{OtherCategory}'");
+        }
         var patched = 0;
         var patchedTpls = new List<MongoId>();
         var skipped = 0;
@@ -215,7 +225,7 @@ public class Tuner(
         if (_config.AllowAnyGun)
         {
             tierLabel = "allowAnyGun";
-            return MapCategories(Categories.Keys);
+            return MapCategories(Categories.Keys.Append(OtherCategory));
         }
 
         var tier = tiers.FirstOrDefault(t => cells <= t.MaxCells) ?? tiers.LastOrDefault();
@@ -229,7 +239,14 @@ public class Tuner(
         foreach (var name in names)
         {
             var normalized = name?.Trim();
-            if (!string.IsNullOrEmpty(normalized) && Categories.TryGetValue(normalized, out var ids))
+            if (OtherCategory.Equals(normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                if (_otherWeapons.Length > 0)
+                {
+                    result[OtherCategory] = _otherWeapons;
+                }
+            }
+            else if (!string.IsNullOrEmpty(normalized) && Categories.TryGetValue(normalized, out var ids))
             {
                 result[normalized] = ids;
             }
@@ -240,6 +257,33 @@ public class Tuner(
         }
 
         return result;
+    }
+
+    private string[] FindUnmappedWeapons()
+    {
+        var mapped = Categories.Values.SelectMany(v => v).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var result = new List<string>();
+        foreach ((var tpl, var item) in templates.Items)
+        {
+            if (!string.Equals(item.Type, "Item", StringComparison.OrdinalIgnoreCase)
+                || !itemHelper.IsOfBaseclass(tpl, WeaponNode))
+            {
+                continue;
+            }
+
+            var covered = mapped.Contains(tpl.ToString());
+            for (var cur = item.Parent; !covered && templates.Items.TryGetValue(cur, out var node); cur = node.Parent)
+            {
+                covered = mapped.Contains(cur.ToString());
+            }
+
+            if (!covered)
+            {
+                result.Add(tpl.ToString());
+            }
+        }
+
+        return result.ToArray();
     }
 
     // RSP-30/ROP-30 flares sit under the GrenadeLauncher node.
