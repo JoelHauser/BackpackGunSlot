@@ -26,17 +26,17 @@ namespace BackpackGunSlot
             Log = Logger;
 
             ModEnabled = Config.Bind("General", "Enabled", true,
-                "Draw the backpack gun slot in the gear tab.");
+                "Show the gun slot of your backpack in the inventory.");
 
             // Must match the slot name the server mod injects onto the backpack template.
             SlotName = Config.Bind("General", "Slot name", "mod_backpack_weapon",
-                "Internal name of the backpack child slot. Keep in sync with the server mod config.");
+                "Name of the backpack gun slot. Only change this if you changed it in the server config too.");
 
             Caption = Config.Bind("General", "Slot caption", "ON PACK",
-                "Label shown above the injected slot on the gear doll.");
+                "Text shown above the backpack gun slot.");
 
             DebugLogging = Config.Bind("General", "Debug logging", false,
-                "Verbose log of slot injection.");
+                "Write extra details about the slot to the log.");
 
             _harmony = new Harmony(PluginGuid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
