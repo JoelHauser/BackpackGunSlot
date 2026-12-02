@@ -144,7 +144,8 @@ namespace BackpackGunSlot
             var map = SlotViewsField?.GetValue(_panel) as IDictionary;
             var backpackView = map?[BackpackKey] as SlotView;
             if (backpackView == null || !backpackView.gameObject.activeInHierarchy ||
-                !_controller.IsAllowedToSeeSlot(backpackSlot, EquipmentSlot.Backpack)) slot = null;
+                !_controller.IsAllowedToSeeSlot(backpackSlot, EquipmentSlot.Backpack) ||
+                !BackpackWeaponSlot.IsOpened(pack, _controller)) slot = null;
 
             if (slot == null)
             {

@@ -49,7 +49,7 @@ namespace BackpackGunSlot
                 layout.ignoreLayout = true;
             }
             var sync = window.gameObject.AddComponent<WindowSlotSync>();
-            sync.Bind(view, window._containedGrids, stacked);
+            sync.Bind(view, window._containedGrids, stacked, pack, controller);
             window.UI.AddDisposable(() =>
             {
                 if (sync != null) UnityEngine.Object.Destroy(sync);
@@ -78,20 +78,25 @@ namespace BackpackGunSlot
         private SlotView _view;
         private ContainedGridsView _grids;
         private bool _stacked;
+        private CompoundItem _pack;
+        private ItemController _controller;
         private static readonly Vector3[] Corners = new Vector3[4];
 
-        internal void Bind(SlotView view, ContainedGridsView grids, bool stacked)
+        internal void Bind(SlotView view, ContainedGridsView grids, bool stacked,
+            CompoundItem pack, ItemController controller)
         {
             _view = view;
             _grids = grids;
             _stacked = stacked;
+            _pack = pack;
+            _controller = controller;
             LateUpdate();
         }
 
         private void LateUpdate()
         {
             if (_view == null || _grids == null) return;
-            bool show = _grids.gameObject.activeSelf;
+            bool show = _grids.gameObject.activeSelf && BackpackWeaponSlot.IsOpened(_pack, _controller);
             if (_view.gameObject.activeSelf != show) _view.gameObject.SetActive(show);
             if (!show || _stacked) return;
             var rect = (RectTransform)_view.transform;
