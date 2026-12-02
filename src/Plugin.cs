@@ -40,11 +40,15 @@ namespace BackpackGunSlot
 
             _harmony = new Harmony(PluginGuid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
+            GunOnPack.Feature.Start(Config);
             Log.LogInfo($"{PluginName} {PluginVersion} loaded");
         }
 
+        private void LateUpdate() => GunOnPack.Feature.Tick();
+
         private void OnDestroy()
         {
+            GunOnPack.Feature.Stop();
             foreach (var binding in UnityEngine.Resources.FindObjectsOfTypeAll<BackpackSlotBinding>())
                 binding.Shutdown();
             _harmony?.UnpatchSelf();
